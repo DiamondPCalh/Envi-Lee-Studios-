@@ -41,6 +41,10 @@ export async function PUT(req: NextRequest) {
     if (!avatar || !validId(avatar.id) || typeof avatar.name !== 'string' || !avatar.name.trim() || avatar.name.length > 200) return reply({ error: 'Invalid avatar' }, 400)
     const record = { ...avatar, ownerId: userId, schemaVersion: 1, updatedAt: new Date().toISOString() }
     // Atomic per-avatar update; never overwrite another avatar in the same account.
+    if (req.nextUrl.searchParams.get('import') === '1') {
+      const inserted = await redis(['HSETNX', 'avatars:v1:' + userId, avatar.id, JSON.stringify(record)])
+      return reply({ imported: inserted === 1 })
+    }
     await redis(['HSET', 'avatars:v1:' + userId, avatar.id, JSON.stringify(record)])
     return reply({ avatar: record })
   } catch { return reply({ error: 'Unable to save avatar' }, 503) }
