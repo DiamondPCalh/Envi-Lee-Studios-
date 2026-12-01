@@ -2310,57 +2310,41 @@ export default function IdentityVaultPage() {
     setRoom('home')
   }
 
+  function renderNavigation(items: readonly (typeof NAV)[number][], label: string) {
+    return (
+      <nav aria-label={label} style={{ display:'flex',gap:'6px',padding:'8px 14px',overflowX:'auto',flexShrink:0,background:'var(--bg2)',borderTop:'1px solid var(--vb)',borderBottom:'1px solid var(--vb)' }}>
+        {items.map(({room:r,icon,label:tabLabel}) => (
+          <button key={r} type="button" aria-current={room===r?'page':undefined} onClick={() => setRoom(r)}
+            onMouseEnter={() => setHovered(r)} onMouseLeave={() => setHovered(null)}
+            style={{ display:'flex',alignItems:'center',justifyContent:'center',gap:'6px',flex:'1 0 auto',whiteSpace:'nowrap',padding:'10px 14px',borderRadius:'8px',cursor:'pointer',fontSize:'12px',border:'1px solid '+(room===r?'var(--violet2)':'var(--vb)'),background:room===r?'var(--vg)':hovered===r?'var(--s1)':'var(--bg3)',color:room===r?'var(--turq2)':'var(--w2)',fontFamily:"'DM Sans',sans-serif" }}>
+            <span aria-hidden="true">{icon}</span>{tabLabel}
+          </button>
+        ))}
+      </nav>
+    )
+  }
+
   return (
     <>
       <style dangerouslySetInnerHTML={{ __html: css }} />
       <SignedOut><RedirectToSignIn /></SignedOut>
       <SignedIn>
         <AccessGate>
-          <div style={{ display:'flex',minHeight:'100vh',background:'var(--bg)' }}>
-            <aside style={{ width:'225px',background:'var(--bg2)',borderRight:'0.5px solid rgba(107,33,168,0.12)',flexShrink:0,height:'100vh',position:'sticky',top:0,overflowY:'auto',display:'flex',flexDirection:'column' }}>
-              <div style={{ padding:'16px 14px',borderBottom:'0.5px solid rgba(107,33,168,0.1)' }}>
-                <button onClick={() => router.push('/')} style={{ background:'none',border:'none',cursor:'pointer',marginBottom:'10px',padding:0 }}>
-                  <span style={{ fontSize:'10px',color:'var(--mu2)',fontFamily:"'DM Mono',monospace" }}>← Empire</span>
-                </button>
-                <div style={{ padding:'14px',background:'rgba(107,33,168,0.08)',border:'0.5px solid rgba(107,33,168,0.25)',borderRadius:'12px',textAlign:'center' }}>
-                  <div style={{ background:'var(--v-grad)',WebkitBackgroundClip:'text',WebkitTextFillColor:'transparent',fontFamily:"'Syne',sans-serif",fontSize:'11px',fontWeight:800,lineHeight:1.4 }}>Identity Blueprint</div>
-                  <div style={{ background:'var(--v-grad)',WebkitBackgroundClip:'text',WebkitTextFillColor:'transparent',fontFamily:"'Syne',sans-serif",fontSize:'11px',fontWeight:800,lineHeight:1.4 }}>Vault™</div>
-                  <div style={{ fontSize:'9px',color:'rgba(107,33,168,0.5)',fontFamily:"'DM Mono',monospace",marginTop:'3px' }}>Envi Lee</div>
-                </div>
+          <div style={{ display:'flex',flexDirection:'column',height:'100dvh',minWidth:0,overflow:'hidden',background:'var(--bg)' }}>
+            <header style={{ display:'flex',alignItems:'center',justifyContent:'space-between',flexWrap:'wrap',gap:'12px',padding:'12px 18px',background:'var(--bg2)',flexShrink:0 }}>
+              <button type="button" onClick={() => router.push('/')} className="ghost-v">← Empire</button>
+              <div style={{ flex:'1 1 auto',textAlign:'center',fontFamily:"'Syne',sans-serif",fontSize:'18px',fontWeight:800,background:'var(--v-grad)',WebkitBackgroundClip:'text',WebkitTextFillColor:'transparent' }}>Identity Blueprint Vault™</div>
+              <div style={{ display:'flex',alignItems:'center',gap:'10px',minWidth:0 }}>
+                {characters.length>0 && <select aria-label="Active character" className="fsel" style={{width:'auto',maxWidth:'180px'}} value={activeChar?.id || ''} onChange={e => setActiveChar(characters.find(c => c.id===e.target.value)||null)}>
+                  <option value="" disabled>Select character</option>
+                  {characters.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+                </select>}
+                <UserButton afterSignOutUrl="/sign-in" />
               </div>
+            </header>
+            {renderNavigation(NAV.slice(0,7),'Main departments')}
 
-              {activeChar && (
-                <div style={{ padding:'10px 14px',borderBottom:'0.5px solid rgba(107,33,168,0.08)' }}>
-                  <div style={{ display:'flex',alignItems:'center',gap:'8px',padding:'8px 10px',background:'rgba(107,33,168,0.06)',borderRadius:'8px',border:'0.5px solid rgba(107,33,168,0.2)' }}>
-                    <div style={{ width:'28px',height:'28px',borderRadius:'50%',overflow:'hidden',flexShrink:0,border:'1px solid rgba(107,33,168,0.3)' }}>
-                      {activeChar.heroImage ? <img src={activeChar.heroImage} alt="" style={{ width:'100%',height:'100%',objectFit:'cover' }} /> : <div style={{ width:'100%',height:'100%',background:'var(--v-grad)' }} />}
-                    </div>
-                    <div style={{ flex:1,overflow:'hidden' }}>
-                      <div style={{ fontSize:'11px',fontWeight:600,color:'var(--w)',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap' as const }}>{activeChar.name}</div>
-                      <div style={{ fontSize:'9px',color:'rgba(107,33,168,0.5)',fontFamily:"'DM Mono',monospace" }}>{activeChar.completion}% complete</div>
-                    </div>
-                    <UserButton afterSignOutUrl="/sign-in" appearance={{ elements: { avatarBox: { width:'22px',height:'22px' } } }} />
-                  </div>
-                </div>
-              )}
-
-              <div style={{ padding:'10px',flex:1,overflowY:'auto' }}>
-                {NAV.map(({ room:r, icon, label }) => (
-                  <button key={r} onClick={() => setRoom(r as Room)}
-                    onMouseEnter={() => setHovered(r)} onMouseLeave={() => setHovered(null)}
-                    style={{ display:'flex',alignItems:'center',gap:'8px',padding:'7px 10px',borderRadius:'8px',cursor:'pointer',fontSize:'11px',border:`0.5px solid ${room===r?'rgba(107,33,168,0.35)':'transparent'}`,background:room===r?'rgba(107,33,168,0.08)':hovered===r?'rgba(107,33,168,0.03)':'none',color:room===r?'var(--violet2)':hovered===r?'var(--w)':'var(--mu3)',width:'100%',textAlign:'left',fontFamily:"'DM Sans',sans-serif",transition:'all .15s',marginBottom:'2px' }}>
-                    <span style={{ fontSize:'14px',flexShrink:0 }}>{icon}</span>
-                    <span style={{ flex:1 }}>{label}</span>
-                  </button>
-                ))}
-              </div>
-
-              <div style={{ padding:'10px 14px',borderTop:'0.5px solid rgba(107,33,168,0.08)',fontSize:'10px',color:'rgba(107,33,168,0.35)',fontFamily:"'DM Mono',monospace",textAlign:'center',lineHeight:'1.6' }}>
-                Sister app to<br />Realism Studio™
-              </div>
-            </aside>
-
-            <main style={{ flex:1,overflowY:'auto',padding:'28px',background:'radial-gradient(ellipse at 70% 0%,rgba(107,33,168,0.05) 0%,transparent 50%)' }}>
+            <main style={{ flex:1,minHeight:0,minWidth:0,overflow:'auto',padding:'clamp(12px, 2vw, 28px)',background:'radial-gradient(ellipse at 70% 0%,rgba(107,33,168,0.05) 0%,transparent 50%)' }}>
               {room==='home' && <HomeDashboard characters={characters} activeChar={activeChar} setActiveChar={setActiveChar} setRoom={setRoom} />}
               {room==='birth' && <BirthChamber onCharacterCreated={onCharacterCreated} />}
               {room==='dna' && <IdentityDNA character={activeChar} onSave={c => { setActiveChar(c); const updated = characters.map(ch => ch.id === c.id ? c : ch); setCharacters(updated); localStorage.setItem(`characters_${user?.id}`, JSON.stringify(updated)) }} />}
@@ -2376,6 +2360,7 @@ export default function IdentityVaultPage() {
               {room==='admin' && <AdminSuite userId={user?.id || ''} />}
               {room==='organizer' && <ComingSoon label='Content Organizer™' icon='📊' />}
             </main>
+            {renderNavigation(NAV.slice(7),'Quick applications')}
           </div>
         </AccessGate>
       </SignedIn>
